@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { useIsClient } from '@/hooks/use-is-client';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -135,10 +136,10 @@ export function WhatsAppConfig() {
   const [registrationProbe, setRegistrationProbe] =
     useState<RegistrationProbe | null>(null);
 
-  const webhookUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/api/whatsapp/webhook`
-      : '';
+  const isClient = useIsClient();
+  const webhookUrl = isClient
+    ? `${window.location.origin}/api/whatsapp/webhook`
+    : '';
 
   const fetchConfig = useCallback(async (acctId: string) => {
     setLoading(true);

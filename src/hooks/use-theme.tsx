@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { useIsClient } from "@/hooks/use-is-client";
+
 import {
   DEFAULT_MODE,
   DEFAULT_THEME,
@@ -77,8 +79,16 @@ function readInitialMode(): Mode {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeId>(readInitialTheme);
-  const [mode, setModeState] = useState<Mode>(readInitialMode);
+  const isClient = useIsClient();
+  const [themeOverride, setThemeState] = useState<ThemeId | null>(null);
+  const [modeOverride, setModeState] = useState<Mode | null>(null);
+
+  // Match the server-rendered defaults on SSR and the initial hydration
+  // render so consumers (ModeToggle, AppearancePanel, ThemedToaster) never
+  // diverge from SSR HTML; the boot script already painted <html> before
+  // React mounted.
+  const theme = themeOverride ?? (isClient ? readInitialTheme() : DEFAULT_THEME);
+  const mode = modeOverride ?? (isClient ? readInitialMode() : DEFAULT_MODE);
 
   const setTheme = useCallback((next: ThemeId) => {
     setThemeState(next);
